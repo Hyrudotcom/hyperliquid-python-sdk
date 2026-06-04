@@ -1,3 +1,4 @@
+import os
 from typing import Literal, TypedDict, Union
 
 import requests
@@ -33,17 +34,18 @@ DEFAULT_CONTRACT_ADDRESS = Web3.to_checksum_address(
     "0x8cDE56336E289c028C8f7CF5c20283fF02272182"  # change this to your contract address if you are skipping deploying
 )
 TOKEN = 1  # note that if changing this you likely should also change the abi to have a different name and perhaps also different decimals and initial supply
-PRIVATE_KEY = "0xPRIVATE_KEY"  # Change this to your private key
+PRIVATE_KEY_ENV_VAR = "HL_EVM_PRIVATE_KEY"
 
 # Connect to the JSON-RPC endpoint
 rpc_url = "https://rpc.hyperliquid-testnet.xyz/evm"
 w3 = Web3(Web3.HTTPProvider(rpc_url))
 
 # The account will be used both for deploying the ERC20 contract and linking it to your native spot asset
-# You can also switch this to create an account a different way if you don't want to include a secret key in code
-if PRIVATE_KEY == "0xPRIVATE_KEY":
-    raise Exception("must set private key or create account another way")
-account: LocalAccount = Account.from_key(PRIVATE_KEY)
+# Set HL_EVM_PRIVATE_KEY or switch this to create an account a different way.
+private_key = os.environ.get(PRIVATE_KEY_ENV_VAR)
+if not private_key:
+    raise Exception(f"must set {PRIVATE_KEY_ENV_VAR} or create account another way")
+account: LocalAccount = Account.from_key(private_key)
 print(f"Running with address {account.address}")
 w3.middleware_onion.add(SignAndSendRawMiddlewareBuilder.build(account))
 w3.eth.default_account = account.address

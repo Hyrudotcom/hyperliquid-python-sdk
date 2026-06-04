@@ -1,4 +1,4 @@
-# Example script to for deploying a perp dex
+# Example script for deploying a perp dex
 #
 # IMPORTANT: Replace any arguments for the exchange calls below to match your deployment requirements.
 
